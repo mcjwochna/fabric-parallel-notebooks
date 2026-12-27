@@ -13,12 +13,15 @@ A pipeline often loads many small tables one by one. Each load waits for the pre
 List the notebooks, build a plan and pass it to `runMultiple`, a function that is built into Fabric:
 
 ```python
+reference_tables = ["customers", "products", "stores", "currencies"]
+
 notebooks = [
-    # name, notebook, timeout per cell in seconds
-    ("customers", "load_table", 120),
-    ("products", "load_table", 120),
-    ("stores", "load_table", 120),
-    ("currencies", "load_table", 120),
+    # name, notebook, timeout per cell in seconds, tables that must load first
+    ("customers", "load_table", 120, []),
+    ("products", "load_table", 120, []),
+    ("stores", "load_table", 120, []),
+    ("currencies", "load_table", 120, []),
+    ("sales", "load_table", 180, reference_tables),
 ]
 
 DAG = {
@@ -29,17 +32,21 @@ DAG = {
             "timeoutPerCellInSeconds": timeout,
             "args": {"table_name": name},
             "retry": 1,
+            "dependencies": dependencies,
         }
-        for name, path, timeout in notebooks
+        for name, path, timeout, dependencies in notebooks
     ],
     "timeoutInSeconds": 600,
     "concurrency": 4,
 }
 
+notebookutils.notebook.validateDAG(DAG)
 notebookutils.notebook.runMultiple(DAG, {"displayDAGViaGraphviz": False})
 ```
 
-To add a table, add one line to the list. In the demo, all four lines use the same notebook, `load_table`, with a different parameter. You can also give each line its own notebook.
+The first four tables load at the same time. `sales` starts after them, because it reads their data.
+
+To add a table, add one line to the list. In the demo, all lines use the same notebook, `load_table`, with a different parameter. You can also give each line its own notebook.
 
 ## Try it in Fabric
 
@@ -48,7 +55,7 @@ To add a table, add one line to the list. In the demo, all four lines use the sa
 3. In `load_table`, check that the cell `table_name = ""` is marked as the parameters cell. If it is not, mark it and save.
 4. Open `run_in_parallel`, attach the Lakehouse as the default and run the notebook.
 
-You get four tables with fictional data: `demo_customers` (100 rows), `demo_products` (50), `demo_stores` (10) and `demo_currencies` (3). Existing tables with these names are replaced.
+You get five tables with fictional data: `demo_customers` (100 rows), `demo_products` (50), `demo_stores` (10), `demo_currencies` (3) and `demo_sales` (10,000). Existing tables with these names are replaced.
 
 ## Settings
 
@@ -58,7 +65,7 @@ You get four tables with fictional data: `demo_customers` (100 rows), `demo_prod
 | `timeoutPerCellInSeconds` | Time limit for one cell |
 | `timeoutInSeconds` | Time limit for the whole run |
 | `retry` | How many times to repeat a failed notebook |
-| `dependencies` | Optional list of names that must finish first |
+| `dependencies` | Names that must finish first. An empty list means no wait |
 
 All settings are in the [Microsoft documentation](https://learn.microsoft.com/en-us/fabric/data-engineering/notebookutils/notebookutils-notebook-run).
 
