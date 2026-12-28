@@ -82,6 +82,22 @@ On the same day I repeated the comparison with larger synthetic tables. The plan
 - In each size, all six runs gave the same row counts and content checksums. The total of `sales` matched a value calculated separately from the source formulas.
 - The session had one Spark executor with 8 cores. A different capacity can give a different result.
 
+### More tables
+
+I also compared 4 and 12 independent tables, with no `sales` table that waits for the others. Each table had 500,000 rows from a CSV file. Each value is the median of three runs:
+
+| Tables | `concurrency` | Time | Compared with one by one |
+|---|---|---|---|
+| 4 | 1 | 79.8 s | |
+| 4 | 4 | 40.6 s | 39.2 s less (49%) |
+| 12 | 1 | 221.7 s | |
+| 12 | 4 | 100.3 s | 121.4 s less (55%) |
+| 12 | 12 | 88.6 s | 133.1 s less (60%) |
+
+- **More tables increased the gain.** With three times as many tables, the saving was about three times as large.
+- A higher `concurrency` had a smaller effect: 12 notebooks at a time were only about 12 seconds faster than 4, because all of them share the same compute.
+- All runs gave the same row counts and content checksums.
+
 ## Settings
 
 | Setting | Meaning |
