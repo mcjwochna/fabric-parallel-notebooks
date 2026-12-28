@@ -68,6 +68,20 @@ I ran the demo in Fabric on 28 December 2026. To compare, I loaded the same five
 
 The parallel runs took about 36% less time. Row counts and content checksums of all five tables were the same in all six runs. These are very small demo tables on a trial capacity, so your result will be different.
 
+### Larger tables
+
+On the same day I repeated the comparison with larger synthetic tables. The plan was the same: four tables, then `sales`. A separate test notebook read the data from CSV files instead of creating it with a query. Each value is the median of three runs:
+
+| Size | Rows in all five tables | CSV source | One by one | In parallel | Time saved |
+|---|---|---|---|---|---|
+| Small | 14 thousand | 0.6 MB | 88.9 s | 55.8 s | 33.1 s (37%) |
+| Medium | 4 million | 254 MB | 97.8 s | 65.0 s | 32.8 s (34%) |
+| Large | 16 million | 1,048 MB | 113.0 s | 79.9 s | 33.1 s (29%) |
+
+- **Larger tables did not increase the gain.** The saving stayed at about 33 seconds, so its share of the total time became smaller.
+- In each size, all six runs gave the same row counts and content checksums. The total of `sales` matched a value calculated separately from the source formulas.
+- The session had one Spark executor with 8 cores. A different capacity can give a different result.
+
 ## Settings
 
 | Setting | Meaning |
