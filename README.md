@@ -2,7 +2,7 @@
 
 Run many Microsoft Fabric notebooks at the same time instead of one after another.
 
-> Not yet run in Fabric by the author in this form. If you try it, please open an issue with the result.
+> Tested in Microsoft Fabric (trial capacity) on 28 December 2026. See [Test result](#test-result).
 
 ## The problem
 
@@ -56,6 +56,17 @@ To add a table, add one line to the list. In the demo, all lines use the same no
 4. Open `run_in_parallel`, attach the Lakehouse as the default and run the notebook.
 
 You get five tables with fictional data: `demo_customers` (100 rows), `demo_products` (50), `demo_stores` (10), `demo_currencies` (3) and `demo_sales` (10,000). Existing tables with these names are replaced.
+
+## Test result
+
+I ran the demo in Fabric on 28 December 2026. To compare, I loaded the same five tables in the same Spark session with `concurrency` set to 1 and then to 4, three times each:
+
+| Mode | Run 1 | Run 2 | Run 3 | Median |
+|---|---|---|---|---|
+| One by one (`concurrency` 1) | 97.9 s | 92.0 s | 91.9 s | 92.0 s |
+| In parallel (`concurrency` 4) | 58.9 s | 61.9 s | 58.9 s | 58.9 s |
+
+The parallel runs took about 36% less time. Row counts and content checksums of all five tables were the same in all six runs. These are very small demo tables on a trial capacity, so your result will be different.
 
 ## Settings
 
