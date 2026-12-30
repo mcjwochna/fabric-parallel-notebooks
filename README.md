@@ -8,6 +8,10 @@ Run many Microsoft Fabric notebooks at the same time instead of one after anothe
 
 A pipeline often loads many small tables one by one. Each load waits for the previous one, even when the two have nothing in common.
 
+![Bar chart. 4 tables: 79.8 seconds one by one, 40.6 seconds in parallel. 12 tables: 221.7 seconds one by one, 100.3 seconds in parallel](docs/results.png)
+
+*My test with independent tables. See [More tables](#more-tables) for the conditions.*
+
 ## The solution
 
 List the notebooks, build a plan and pass it to `runMultiple`, a function that is built into Fabric:
